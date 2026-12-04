@@ -10,6 +10,9 @@ async function ownershipResult(employeeId, userId) {
   return { employee };
 }
 
+const mutableFields = ["first_name","last_name","email","position","salary","date_of_joining","department"];
+const pickEmployeeFields = body => Object.fromEntries(mutableFields.filter(key => Object.prototype.hasOwnProperty.call(body,key)).map(key => [key,body[key]]));
+
 const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 async function getEmployees(req, res, next) {
@@ -34,8 +37,7 @@ async function searchEmployees(req, res, next) {
 
 async function createEmployee(req, res, next) {
   try {
-    const data = { ...req.body, user: req.user.id };
-    delete data.profile_picture;
+    const data = { ...pickEmployeeFields(req.body), user: req.user.id };
     if (req.file) data.profile_picture = "/uploads/" + req.file.filename;
     const employee = await Employee.create(data);
     logger.info("Employee created", { employeeId: employee._id.toString(), userId: req.user.id });
@@ -59,9 +61,7 @@ async function updateEmployee(req, res, next) {
       return res.status(result.status).json({ success: false, message: result.message });
     }
     const previousPicture = result.employee.profile_picture;
-    const changes = { ...req.body };
-    delete changes.user;
-    delete changes.profile_picture;
+    const changes = pickEmployeeFields(req.body);
     Object.assign(result.employee, changes);
     if (req.file) result.employee.profile_picture = "/uploads/" + req.file.filename;
     await result.employee.save();

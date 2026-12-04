@@ -6,6 +6,7 @@ const json429 = {
 };
 
 const authLimiter = rateLimit({
+  skip: () => process.env.NODE_ENV === 'test',
   windowMs: 60 * 1000,
   limit: 5,
   standardHeaders: "draft-7",
@@ -14,6 +15,7 @@ const authLimiter = rateLimit({
 });
 
 const apiLimiter = rateLimit({
+  skip: () => process.env.NODE_ENV === 'test',
   windowMs: 15 * 60 * 1000,
   limit: 200,
   standardHeaders: "draft-7",

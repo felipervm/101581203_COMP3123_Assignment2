@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "COMP3123 Assignment 1 - Employee API",
-    "description": "Postman collection for Student 101581203. Run against local or deployed baseUrl. Create User A/B, login, create employees, test ownership, validation, JWT, CRUD, health, and rate limiting.",
+    "name": "COMP3123 Assignment II - Secured Employee API",
+    "description": "Updated Assignment 2 Postman collection: owner-scoped search, multipart profile pictures, JWT, CRUD, validations, security and health. Run User A/B signup-login first. File upload requests require selecting a local image in Postman.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -24,6 +24,10 @@
     {
       "key": "employeeBId",
       "value": ""
+    },
+    {
+      "key": "apiSearch",
+      "value": "/api/v1/emp/employees/search"
     }
   ],
   "item": [
@@ -711,6 +715,601 @@
               ]
             }
           }
+        }
+      ]
+    },
+    {
+      "name": "Assignment II - Search and Multipart Upload",
+      "description": "Requires valid User A JWT stored in tokenA. Upload requests: choose a local JPG/PNG/WebP under 2 MB in the profile_picture file row.",
+      "item": [
+        {
+          "name": "Search department Engineering - 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/emp/employees/search?department=Engineering",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "emp",
+                "employees",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "department",
+                  "value": "Engineering"
+                }
+              ]
+            },
+            "description": "Expected HTTP 200. Assign a local image file for multipart photo requests."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search position Developer - 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/emp/employees/search?position=Developer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "emp",
+                "employees",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "position",
+                  "value": "Developer"
+                }
+              ]
+            },
+            "description": "Expected HTTP 200. Assign a local image file for multipart photo requests."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search department AND position - 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/emp/employees/search?department=Engineering&position=Developer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "emp",
+                "employees",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "department",
+                  "value": "Engineering"
+                },
+                {
+                  "key": "position",
+                  "value": "Developer"
+                }
+              ]
+            },
+            "description": "Expected HTTP 200. Assign a local image file for multipart photo requests."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search regex literal special characters - 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/emp/employees/search?department=%2E%2A",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "emp",
+                "employees",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "department",
+                  "value": "%2E%2A"
+                }
+              ]
+            },
+            "description": "Expected HTTP 200. Assign a local image file for multipart photo requests."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search as User B (owner scoped) - 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/emp/employees/search?department=Engineering",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "emp",
+                "employees",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "department",
+                  "value": "Engineering"
+                }
+              ]
+            },
+            "description": "Expected HTTP 200. Assign a local image file for multipart photo requests."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create employee with profile picture - 201",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/emp/employees",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "emp",
+                "employees"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "first_name",
+                  "value": "Maya",
+                  "type": "text"
+                },
+                {
+                  "key": "last_name",
+                  "value": "Walker",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "maya.picture@example.com",
+                  "type": "text"
+                },
+                {
+                  "key": "position",
+                  "value": "Senior QA Analyst",
+                  "type": "text"
+                },
+                {
+                  "key": "salary",
+                  "value": "87000",
+                  "type": "text"
+                },
+                {
+                  "key": "date_of_joining",
+                  "value": "2026-03-11",
+                  "type": "text"
+                },
+                {
+                  "key": "department",
+                  "value": "Engineering",
+                  "type": "text"
+                },
+                {
+                  "key": "profile_picture",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "description": "Expected HTTP 201. Assign a local image file for multipart photo requests."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update employee with profile picture - 200",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/emp/employees/{{employeeAId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "emp",
+                "employees",
+                "{{employeeAId}}"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "first_name",
+                  "value": "Maya",
+                  "type": "text"
+                },
+                {
+                  "key": "last_name",
+                  "value": "Walker",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "maya.update@example.com",
+                  "type": "text"
+                },
+                {
+                  "key": "position",
+                  "value": "Senior QA Analyst",
+                  "type": "text"
+                },
+                {
+                  "key": "salary",
+                  "value": "87000",
+                  "type": "text"
+                },
+                {
+                  "key": "date_of_joining",
+                  "value": "2026-03-11",
+                  "type": "text"
+                },
+                {
+                  "key": "department",
+                  "value": "Engineering",
+                  "type": "text"
+                },
+                {
+                  "key": "profile_picture",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "description": "Expected HTTP 200. Assign a local image file for multipart photo requests."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject non-image profile picture - 400",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/emp/employees",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "emp",
+                "employees"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "first_name",
+                  "value": "Maya",
+                  "type": "text"
+                },
+                {
+                  "key": "last_name",
+                  "value": "Walker",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "invalid.file@example.com",
+                  "type": "text"
+                },
+                {
+                  "key": "position",
+                  "value": "Senior QA Analyst",
+                  "type": "text"
+                },
+                {
+                  "key": "salary",
+                  "value": "87000",
+                  "type": "text"
+                },
+                {
+                  "key": "date_of_joining",
+                  "value": "2026-03-11",
+                  "type": "text"
+                },
+                {
+                  "key": "department",
+                  "value": "Engineering",
+                  "type": "text"
+                },
+                {
+                  "key": "profile_picture",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "description": "Expected HTTP 400. Assign a local image file for multipart photo requests."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject oversized profile picture - 400",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/emp/employees",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "emp",
+                "employees"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "first_name",
+                  "value": "Maya",
+                  "type": "text"
+                },
+                {
+                  "key": "last_name",
+                  "value": "Walker",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "oversize.file@example.com",
+                  "type": "text"
+                },
+                {
+                  "key": "position",
+                  "value": "Senior QA Analyst",
+                  "type": "text"
+                },
+                {
+                  "key": "salary",
+                  "value": "87000",
+                  "type": "text"
+                },
+                {
+                  "key": "date_of_joining",
+                  "value": "2026-03-11",
+                  "type": "text"
+                },
+                {
+                  "key": "department",
+                  "value": "Engineering",
+                  "type": "text"
+                },
+                {
+                  "key": "profile_picture",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "description": "Expected HTTP 400. Assign a local image file for multipart photo requests."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
         }
       ]
     }

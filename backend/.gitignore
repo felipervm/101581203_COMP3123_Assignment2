@@ -1,10 +1,6 @@
 node_modules/
 .env
-.env.*
-!.env.example
-logs/*.log
-!logs/sample.log
 coverage/
-.vercel/
-.DS_Store
-npm-debug.log*
+logs/*.log
+uploads/*
+!uploads/.gitkeep
